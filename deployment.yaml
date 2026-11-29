@@ -61,6 +61,6 @@ spec:
             secretName: zot-htpasswd # ESO fills it (eso.yaml): one push login per app's builds (Meru/sindri), readers anonymous
         - name: registry
           persistentVolumeClaim:
-            claimName: registry
+            claimName: registry-nvme
         - name: tmp
           emptyDir: {}

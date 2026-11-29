@@ -1,9 +1,12 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: registry
+  name: registry-nvme
 spec:
-  storageClassName: hdd # mirror data can be re-fetched; our own images get an offsite backup later
+  # On /home (NVMe) since 2026-11-28: on the backup disk (class hdd, a 2.5" laptop HDD shared with restic) every pull
+  # waited on seeks. A PVC's class can't change, hence the new name; the old `registry` PV (Retain) is the rollback.
+  # Not backed up (infra clockmost-backup.sh excludes it): the mirror re-fetches, our own images rebuild from git.
+  storageClassName: local
   accessModes: [ReadWriteOnce]
   resources:
     requests:
