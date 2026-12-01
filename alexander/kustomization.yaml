@@ -1,0 +1,42 @@
+# Alexander's Zot: a read-only copy of Bahamut's. Same deployment, version and storage as the parent folder (Bahamut's,
+# untouched); only the settings differ (config.json here): no uploads, no logins, copies Meru's own images from
+# Bahamut's Zot (zot.clockmost.com, the read-only door for Alexander) and the rest from the internet, on first pull,
+# and keeps them - so what Alexander runs is still here when Bahamut is down. Argo path: Meru/meru
+# clusters/alexander (platform/zot.yaml, path patched to alexander). Alexander's Argo builds with
+# --load-restrictor LoadRestrictionsNone, so the parent's files are listed directly (skipping eso.yaml).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: zot
+resources:
+  - ../namespace.yaml
+  - ../pvc.yaml
+  - ../deployment.yaml
+  - ../service.yaml
+configMapGenerator:
+  - name: zot-config
+    files:
+      - config.json
+patches:
+  - target: { kind: Deployment, name: zot }
+    patch: |-
+      # No push logins here (so no eso.yaml / OpenBao): drop the login file. Fails the build if the parent's layout
+      # moves, instead of dropping the wrong mount.
+      - op: test
+        path: /spec/template/spec/containers/0/volumeMounts/1/name
+        value: auth
+      - op: remove
+        path: /spec/template/spec/containers/0/volumeMounts/1
+      - op: test
+        path: /spec/template/spec/volumes/1/name
+        value: auth
+      - op: remove
+        path: /spec/template/spec/volumes/1
+      # No CVE scans here (no search extension), so no Trivy spike.
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/memory
+        value: 512Mi
+  - target: { kind: PersistentVolumeClaim, name: registry-nvme }
+    patch: |-
+      - op: replace
+        path: /spec/resources/requests/storage
+        value: 30Gi
