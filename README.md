@@ -17,6 +17,16 @@ deployed by Argo CD from this repo into namespace `zot` (the Application is in
 The push logins are a hand-made Secret (`zot-htpasswd`), never in this repo. Data lives on the server's `hdd`
 storage class.
 
+## Alexander's Zot (`alexander/`)
+
+The admin cluster (Alexander) runs its own Zot from `alexander/`: the same deployment, version and storage files as
+above, with its own `config.json`. It is read-only (no logins, nobody can push or delete), copies `meru/**` from
+Bahamut's Zot (`zot.clockmost.com`, a read-only door open to Alexander only) and the rest from docker.io, ghcr.io and
+quay.io, on first pull. Meru's own images are never deleted there, so what Alexander runs stays available while
+Bahamut is down. No CVE scans (Bahamut's Zot scans the same images). The Application is Meru/meru
+`clusters/alexander` (`platform/zot.yaml` with the path patched). Bahamut's Zot builds from the repo root and doesn't
+read `alexander/`.
+
 ## License
 
 MIT - see `LICENSE`.
